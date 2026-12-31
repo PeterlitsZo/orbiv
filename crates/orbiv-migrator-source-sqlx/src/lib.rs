@@ -1,9 +1,16 @@
-//! SQL migrator sources for Orbiv, backed by SQLx with MySQL, PostgreSQL, and SQLite support.
+//! SQL migrator sources for Orbiv, backed by SQLx with optional MySQL,
+//! PostgreSQL, and SQLite support.
 
+#[cfg(any(feature = "mysql", feature = "postgres", feature = "sqlite"))]
 use indoc::indoc;
-use orbiv::{MigrationRecord, MigratorSource, OrbivError, OrbivResult};
-use sqlx::{Database, Pool, Row};
+#[cfg(any(feature = "mysql", feature = "postgres", feature = "sqlite"))]
+use orbiv::{MigrationRecord, MigratorSource};
+use orbiv::{OrbivError, OrbivResult};
+#[cfg(any(feature = "mysql", feature = "postgres", feature = "sqlite"))]
+use sqlx::Row;
+use sqlx::{Database, Pool};
 
+#[cfg(any(feature = "mysql", feature = "postgres", feature = "sqlite"))]
 const CREATE_MIGRATIONS_TABLE_SQL: &str = indoc! {r#"
     CREATE TABLE IF NOT EXISTS orbiv_migrations (
         component VARCHAR(127) NOT NULL,
@@ -29,7 +36,8 @@ where
 
 /// Stores Orbiv migration records in a SQL database.
 ///
-/// Implements [`MigratorSource`] for MySQL, PostgreSQL, and SQLite. Records are
+/// Implements [`orbiv::MigratorSource`] for MySQL (`mysql` feature),
+/// PostgreSQL (`postgres` feature), and SQLite (`sqlite` feature). Records are
 /// stored in the `orbiv_migrations` table and isolated by component name.
 pub struct OrbivMigratorSourceSqlx<DB>
 where
@@ -58,8 +66,8 @@ where
     /// Creates a SQLx-backed migrator source using an existing connection pool.
     ///
     /// Returns an error if the component name exceeds 127 characters. This
-    /// constructor does not access the database; [`MigratorSource::install`]
-    /// creates the migration-record table.
+    /// constructor does not access the database;
+    /// [`orbiv::MigratorSource::install`] creates the migration-record table.
     pub fn new(
         component: impl Into<String>,
         opts: OrbivMigratorSourceSqlxOptions<DB>,
@@ -76,7 +84,13 @@ where
             pool: opts.pool,
         })
     }
+}
 
+#[cfg(any(feature = "mysql", feature = "postgres", feature = "sqlite"))]
+impl<DB> OrbivMigratorSourceSqlx<DB>
+where
+    DB: Database,
+{
     fn version_to_i64(version: u64) -> OrbivResult<i64> {
         i64::try_from(version).map_err(|error| {
             OrbivError::bad_argument("Migration version exceeds the SQL BIGINT range.")
@@ -116,6 +130,7 @@ where
     }
 }
 
+#[cfg(any(feature = "mysql", feature = "postgres", feature = "sqlite"))]
 macro_rules! impl_migrator_source {
     ($database:ty, $list_sql:expr, $add_sql:expr, $remove_sql:expr) => {
         #[async_trait::async_trait]
@@ -260,6 +275,7 @@ macro_rules! impl_migrator_source {
     };
 }
 
+#[cfg(feature = "mysql")]
 impl_migrator_source!(
     sqlx::MySql,
     indoc! { r#"
@@ -278,6 +294,7 @@ impl_migrator_source!(
     "# }
 );
 
+#[cfg(feature = "postgres")]
 impl_migrator_source!(
     sqlx::Postgres,
     indoc! { r#"
@@ -296,6 +313,7 @@ impl_migrator_source!(
     "# }
 );
 
+#[cfg(feature = "sqlite")]
 impl_migrator_source!(
     sqlx::Sqlite,
     indoc! { r#"

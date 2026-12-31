@@ -12,11 +12,12 @@ Orbiv manages database (or anything else) migrations.
 
 ## Tutorial
 
-Use `cargo` to add dependencies to your project:
+Use `cargo` to add dependencies to your project (enable `postgres`, `mysql`, or
+`sqlite` on `orbiv-migrator-source-sqlx` according to your database):
 
 ```bash
 cargo add orbiv
-cargo add orbiv-migrator-source-sqlx
+cargo add orbiv-migrator-source-sqlx --features postgres
 ```
 
 Define a handler to access the database:

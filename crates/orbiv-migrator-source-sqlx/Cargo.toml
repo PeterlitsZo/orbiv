@@ -7,9 +7,18 @@ homepage.workspace = true
 license.workspace = true
 readme.workspace = true
 
+[features]
+default = []
+mysql = ["sqlx/mysql"]
+postgres = ["sqlx/postgres"]
+sqlite = ["sqlx/sqlite"]
+
 [dependencies]
 async-trait = "0.1.91"
 indoc = "2.0.7"
 jiff = "0.2.35"
-orbiv = { path = "../orbiv", version = "0.3.0"}
-sqlx = { version = "0.9.0", default-features = false, features = ["runtime-tokio", "mysql", "postgres", "sqlite"] }
+orbiv = { path = "../orbiv", version = "0.3.0" }
+sqlx = { version = "0.9.0", default-features = false, features = ["runtime-tokio"] }
+
+[package.metadata.docs.rs]
+all-features = true
