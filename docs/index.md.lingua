@@ -1,0 +1,767 @@
+# Orbiv
+
+\(match lang {
+  :zh_CN => "Orbiv 是一个灵活的异步 Rust 迁移框架，可用于管理数据库或其他任意有状态系统的迁移。",
+  :zh_TW => "Orbiv 是一個靈活的非同步 Rust 遷移框架，可用於管理資料庫或其他任意有狀態系統的遷移。",
+  :ja_JP => "Orbiv は、データベースやその他のステートフルなシステムを管理するための、柔軟な非同期 Rust マイグレーションフレームワークです。",
+  :ko_KR => "Orbiv는 데이터베이스나 그 밖의 상태 기반 시스템을 관리하기 위한 유연한 비동기 Rust 마이그레이션 프레임워크입니다.",
+  :es_ES => """
+    | Orbiv es un framework asíncrono y flexible de migraciones en Rust para gestionar
+    | bases de datos o cualquier otro sistema con estado.
+  """,
+  :fr_FR => """
+    | Orbiv est un framework de migration asynchrone et flexible en Rust pour gérer
+    | vos bases de données ou tout autre système à état.
+  """,
+  :de_DE => """
+    | Orbiv ist ein flexibles, asynchrones Rust-Migrationsframework zur Verwaltung von
+    | Datenbanken oder beliebigen anderen zustandsbehafteten Systemen.
+  """,
+  :pt_BR => """
+    | Orbiv é um framework assíncrono e flexível de migrações em Rust para gerenciar
+    | bancos de dados ou qualquer outro sistema com estado.
+  """,
+  _ => """
+    | Orbiv is a flexible, async Rust migration framework for managing databases—or
+    | any other stateful system.
+  """,
+})
+
+## \(match lang {
+  :zh_CN => "特性",
+  :zh_TW => "特性",
+  :ja_JP => "特徴",
+  :ko_KR => "주요 기능",
+  :es_ES => "Características",
+  :fr_FR => "Fonctionnalités",
+  :de_DE => "Funktionen",
+  :pt_BR => "Recursos",
+  _ => "Features",
+})
+
+- **\(match lang {
+  :zh_CN => "后端无关",
+  :zh_TW => "後端無關",
+  :ja_JP => "バックエンド非依存",
+  :ko_KR => "백엔드 독립성",
+  :es_ES => "Independiente del backend",
+  :fr_FR => "Indépendant du backend",
+  :de_DE => "Backend-unabhängig",
+  :pt_BR => "Independente de backend",
+  _ => "Backend-agnostic",
+})**: \(match lang {
+  :zh_CN => """
+    | 将迁移逻辑（使用任意自定义处理器 `H` 的 `Migration<H>`）与迁移历史存储
+    |   （`MigratorSource`）解耦。
+  """,
+  :zh_TW => """
+    | 將遷移邏輯（使用任意自訂處理器 `H` 的 `Migration<H>`）與遷移歷史儲存
+    |   （`MigratorSource`）解耦。
+  """,
+  :ja_JP => """
+    | マイグレーション処理（任意のハンドラー `H` を使う `Migration<H>`）と、履歴
+    |   ストレージ（`MigratorSource`）を分離しています。
+  """,
+  :ko_KR => """
+    | 마이그레이션 로직(임의의 핸들러 `H`를 사용하는 `Migration<H>`)과 이력 저장소
+    |   (`MigratorSource`)를 분리합니다.
+  """,
+  :es_ES => """
+    | Desacopla la lógica de migración (`Migration<H>` con cualquier manejador `H`) del
+    |   almacenamiento del historial (`MigratorSource`).
+  """,
+  :fr_FR => """
+    | Découple la logique de migration (`Migration<H>` avec n’importe quel gestionnaire
+    |   `H`) du stockage de l’historique (`MigratorSource`).
+  """,
+  :de_DE => """
+    | Trennt die Migrationslogik (`Migration<H>` mit einem beliebigen Handler `H`) von
+    |   der Speicherung des Migrationsverlaufs (`MigratorSource`).
+  """,
+  :pt_BR => """
+    | Desacopla a lógica de migração (`Migration<H>` com qualquer handler `H`) do
+    |   armazenamento do histórico (`MigratorSource`).
+  """,
+  _ => """
+    | Decouples migration logic (`Migration<H>` with any custom handler `H`) from
+    |   migration history storage (`MigratorSource`).
+  """,
+})
+- **\(match lang {
+  :zh_CN => "历史校验与失败保护",
+  :zh_TW => "歷史驗證與失敗保護",
+  :ja_JP => "履歴検証と失敗時の安全機構",
+  :ko_KR => "이력 검증 및 실패 보호",
+  :es_ES => "Validación de historial y protección ante fallos",
+  :fr_FR => "Validation de l’historique et sécurité",
+  :de_DE => "Verlaufsvalidierung und Ausfallsicherheit",
+  :pt_BR => "Validação de histórico e proteção contra falhas",
+  _ => "Validated history & failure safeguards",
+})**: \(match lang {
+  :zh_CN => """
+    | 执行前校验本地迁移与持久化历史的版本号和名称是否一致；一旦某次迁移失败，会记录
+    |   失败原因并阻止后续操作，直到问题解决。
+  """,
+  :zh_TW => """
+    | 執行前驗證本地遷移與持久化歷史的版本號和名稱是否一致；一旦某次遷移失敗，會記錄
+    |   失敗原因並阻止後續操作，直到問題解決。
+  """,
+  :ja_JP => """
+    | 実行前にローカルのマイグレーションと保存済み履歴のバージョンおよび名前の一致を
+    |   検証します。失敗したマイグレーションは記録され、解消されるまで以降の操作を停止
+    |   します。
+  """,
+  :ko_KR => """
+    | 실행 전 로컬 마이그레이션과 저장된 이력의 버전 및 이름이 일치하는지 검증합니다.
+    |   실패한 마이그레이션은 기록되며, 해결될 때까지 이후 작업을 중단합니다.
+  """,
+  :es_ES => """
+    | Valida versiones y nombres frente al historial persistido antes de ejecutar;
+    |   registra las migraciones fallidas y detiene operaciones posteriores hasta que se
+    |   resuelvan.
+  """,
+  :fr_FR => """
+    | Vérifie la cohérence des versions et des noms avec l’historique persisté avant
+    |   exécution ; enregistre les échecs et bloque les opérations suivantes jusqu’à
+    |   résolution.
+  """,
+  :de_DE => """
+    | Prüft vor der Ausführung, ob lokale Migrationen und gespeicherter Verlauf in
+    |   Version und Namen übereinstimmen; fehlgeschlagene Migrationen werden protokolliert
+    |   und blockieren weitere Schritte bis zur Behebung.
+  """,
+  :pt_BR => """
+    | Valida versões e nomes em relação ao histórico persistido antes da execução;
+    |   registra falhas e interrompe operações futuras até que o problema seja resolvido.
+  """,
+  _ => """
+    | Validates consecutive versions and names against persisted history before
+    |   running; records failed migrations and halts further operations until resolved.
+  """,
+})
+- **\(match lang {
+  :zh_CN => "分步应用与回滚",
+  :zh_TW => "分步套用與回滾",
+  :ja_JP => "ステップ単位の適用とロールバック",
+  :ko_KR => "단계별 적용 및 롤백",
+  :es_ES => "Aplicación y reversión por pasos",
+  :fr_FR => "Application et retour arrière par étapes",
+  :de_DE => "Schrittweises Anwenden und Zurücksetzen",
+  :pt_BR => "Aplicação e reversão por etapas",
+  _ => "Stepped apply & rollback",
+})**: \(match lang {
+  :zh_CN => """
+    | 支持一次性执行全部待处理迁移（`MigratorSteps::All`），或按指定步数应用与回滚
+    |   （`MigratorSteps::Number(n)`）。
+  """,
+  :zh_TW => """
+    | 支援一次性執行全部待處理遷移（`MigratorSteps::All`），或按指定步數套用與回滾
+    |   （`MigratorSteps::Number(n)`）。
+  """,
+  :ja_JP => """
+    | すべての未適用マイグレーションを一括実行（`MigratorSteps::All`）したり、指定した
+    |   ステップ数だけ適用・ロールバック（`MigratorSteps::Number(n)`）したりできます。
+  """,
+  :ko_KR => """
+    | 대기 중인 모든 마이그레이션을 한 번에 실행(`MigratorSteps::All`)하거나 지정한
+    |   단계 수만큼 적용 및 롤백(`MigratorSteps::Number(n)`)할 수 있습니다.
+  """,
+  :es_ES => """
+    | Aplica o revierte todas las migraciones pendientes (`MigratorSteps::All`) o un
+    |   número concreto de pasos (`MigratorSteps::Number(n)`).
+  """,
+  :fr_FR => """
+    | Appliquez ou annulez toutes les migrations en attente (`MigratorSteps::All`) ou un
+    |   nombre précis d’étapes (`MigratorSteps::Number(n)`).
+  """,
+  :de_DE => """
+    | Wende alle ausstehenden Migrationen an (`MigratorSteps::All`) oder führe eine
+    |   bestimmte Anzahl Schritte vor- oder rückwärts aus (`MigratorSteps::Number(n)`).
+  """,
+  :pt_BR => """
+    | Aplique ou reverta todas as migrações pendentes (`MigratorSteps::All`) ou um
+    |   número específico de etapas (`MigratorSteps::Number(n)`).
+  """,
+  _ => """
+    | Apply or revert all pending migrations (`MigratorSteps::All`) or a specific
+    |   number of steps (`MigratorSteps::Number(n)`).
+  """,
+})
+- **\(match lang {
+  :zh_CN => "多组件隔离",
+  :zh_TW => "多元件隔離",
+  :ja_JP => "コンポーネント単位の分離",
+  :ko_KR => "다중 컴포넌트 격리",
+  :es_ES => "Aislamiento por componente",
+  :fr_FR => "Isolation par composant",
+  :de_DE => "Komponenten-Isolation",
+  :pt_BR => "Isolamento por componente",
+  _ => "Multi-component isolation",
+})**: \(match lang {
+  :zh_CN => """
+    | 通过组件名隔离迁移记录，允许多个服务安全共享同一个存储后端。
+  """,
+  :zh_TW => """
+    | 透過元件名稱隔離遷移記錄，讓多個服務能安全共享同一個儲存後端。
+  """,
+  :ja_JP => """
+    | コンポーネント名で履歴を分離できるため、複数のサービスで同じストレージを安全に
+    |   共有できます。
+  """,
+  :ko_KR => """
+    | 컴포넌트 이름으로 이력을 분리하여 여러 서비스가 동일한 저장소를 안전하게 공유할
+    |   수 있습니다.
+  """,
+  :es_ES => """
+    | Separa el historial por nombre de componente para que varios servicios compartan
+    |   el mismo backend de almacenamiento sin conflictos.
+  """,
+  :fr_FR => """
+    | Sépare l’historique par nom de composant afin que plusieurs services partagent le
+    |   même stockage sans conflit.
+  """,
+  :de_DE => """
+    | Trennt den Migrationsverlauf nach Komponentennamen, sodass mehrere Dienste sicher
+    |   dasselbe Speicher-Backend teilen können.
+  """,
+  :pt_BR => """
+    | Separa o histórico por nome de componente para que vários serviços compartilhem o
+    |   mesmo backend de armazenamento com segurança.
+  """,
+  _ => """
+    | Partition migration history by component name so multiple services can safely
+    |   share the same storage backend.
+  """,
+})
+- **\(match lang {
+  :zh_CN => "简洁的属性宏",
+  :zh_TW => "簡潔的屬性巨集",
+  :ja_JP => "簡潔な属性マクロ",
+  :ko_KR => "간결한 속성 매크로",
+  :es_ES => "Macro ergonómica",
+  :fr_FR => "Macro ergonomique",
+  :de_DE => "Ergonomisches Makro",
+  :pt_BR => "Macro ergonômica",
+  _ => "Ergonomic macro",
+})**: \(match lang {
+  :zh_CN => """
+    | `#[orbiv::migration(...)]` 自动生成元数据方法并附加 `async_trait` 支持，减少样板
+    |   代码。
+  """,
+  :zh_TW => """
+    | `#[orbiv::migration(...)]` 自動產生中繼資料方法並附加 `async_trait` 支援，減少
+    |   樣板程式碼。
+  """,
+  :ja_JP => """
+    | `#[orbiv::migration(...)]` がメタデータ用メソッドと `async_trait` を自動生成し、
+    |   ボイラープレートを削減します。
+  """,
+  :ko_KR => """
+    | `#[orbiv::migration(...)]` 매크로가 메타데이터 메서드와 `async_trait`를 자동으로
+    |   생성해 보일러플레이트를 줄여 줍니다.
+  """,
+  :es_ES => """
+    | `#[orbiv::migration(...)]` genera automáticamente los métodos de metadatos y el
+    |   soporte de `async_trait`.
+  """,
+  :fr_FR => """
+    | `#[orbiv::migration(...)]` génère automatiquement les méthodes de métadonnées et
+    |   le support d’`async_trait`.
+  """,
+  :de_DE => """
+    | `#[orbiv::migration(...)]` erzeugt Metadaten-Methoden und `async_trait`-Support
+    |   automatisch.
+  """,
+  :pt_BR => """
+    | `#[orbiv::migration(...)]` gera automaticamente os métodos de metadados e o
+    |   suporte a `async_trait`.
+  """,
+  _ => """
+    | `#[orbiv::migration(...)]` generates metadata methods and `async_trait` support
+    |   automatically.
+  """,
+})
+
+## \(match lang {
+  :zh_CN => "Crate 一览",
+  :zh_TW => "Crate 一覽",
+  :ja_JP => "クレート一覧",
+  :ko_KR => "크레이트 구성",
+  :es_ES => "Crates",
+  :fr_FR => "Crates",
+  :de_DE => "Crates",
+  :pt_BR => "Crates",
+  _ => "Crates",
+})
+
+- `orbiv`: \(match lang {
+  :zh_CN => "核心 crate，提供迁移 trait、`Migrator` 及 `#[orbiv::migration]` 宏。",
+  :zh_TW => "核心 crate，提供遷移 trait、`Migrator` 與 `#[orbiv::migration]` 巨集。",
+  :ja_JP => "コアマイグレーションロジック、`Migrator`、`#[orbiv::migration]` マクロを提供するコアクレート。",
+  :ko_KR => "핵심 마이그레이션 트레이트, `Migrator`, `#[orbiv::migration]` 매크로를 제공하는 코어 크레이트.",
+  :es_ES => "Crate principal con los traits de migración, `Migrator` y la macro `#[orbiv::migration]`.",
+  :fr_FR => "Crate principal fournissant les traits de migration, `Migrator` et la macro `#[orbiv::migration]`.",
+  :de_DE => "Kern-Crate mit den Migrations-Traits, `Migrator` und dem Makro `#[orbiv::migration]`.",
+  :pt_BR => "Crate principal com os traits de migração, `Migrator` e a macro `#[orbiv::migration]`.",
+  _ => "Core crate providing migration traits, `Migrator`, and the `#[orbiv::migration]` macro.",
+})
+- `orbiv-migrator-source-sqlx`: \(match lang {
+  :zh_CN => """
+    | 基于 `sqlx` 的 SQL 迁移记录源（按需启用 `postgres`、`mysql` 或 `sqlite`
+    |   feature）。
+  """,
+  :zh_TW => """
+    | 基於 `sqlx` 的 SQL 遷移記錄源（依需求啟用 `postgres`、`mysql` 或 `sqlite`
+    |   feature）。
+  """,
+  :ja_JP => """
+    | `sqlx` ベースの SQL 履歴ソース（使用するデータベースに応じて `postgres`、`mysql`、
+    |   `sqlite` フィーチャーを有効化）。
+  """,
+  :ko_KR => """
+    | `sqlx` 기반 SQL 이력 소스(데이터베이스에 맞게 `postgres`, `mysql`, `sqlite`
+    |   피처를 활성화).
+  """,
+  :es_ES => """
+    | Fuente SQL basada en `sqlx` (habilita la característica `postgres`, `mysql` o
+    |   `sqlite` según tu base de datos).
+  """,
+  :fr_FR => """
+    | Source SQL basée sur `sqlx` (activez la fonctionnalité `postgres`, `mysql` ou
+    |   `sqlite` selon votre base de données).
+  """,
+  :de_DE => """
+    | SQL-Quelle auf Basis von `sqlx` (aktiviere das Feature `postgres`, `mysql` oder
+    |   `sqlite` passend zur Datenbank).
+  """,
+  :pt_BR => """
+    | Fonte SQL baseada em `sqlx` (habilite a feature `postgres`, `mysql` ou `sqlite`
+    |   conforme o banco de dados).
+  """,
+  _ => """
+    | SQL-based source powered by `sqlx` (enable the `postgres`, `mysql`, or `sqlite`
+    |   feature for your database).
+  """,
+})
+- `orbiv-migrator-source-rusqlite`: \(match lang {
+  :zh_CN => """
+    | 基于 `rusqlite` 的轻量级 SQLite 迁移记录源，不依赖 SQLx 或异步运行时（可选启用
+    |   `bundled` feature）。
+  """,
+  :zh_TW => """
+    | 基於 `rusqlite` 的輕量級 SQLite 遷移記錄源，不依賴 SQLx 或非同步執行階段（可選
+    |   啟用 `bundled` feature）。
+  """,
+  :ja_JP => """
+    | `rusqlite` を使った軽量な SQLite 履歴ソース。SQLx や非同期ランタイムに依存しま
+    |   せん（必要に応じて `bundled` フィーチャーを利用可能）。
+  """,
+  :ko_KR => """
+    | `rusqlite` 기반의 경량 SQLite 이력 소스로 SQLx나 비동기 런타임에 의존하지 않습니다
+    |   (선택적으로 `bundled` 피처 지원).
+  """,
+  :es_ES => """
+    | Fuente ligera de SQLite con `rusqlite`, sin dependencias de SQLx ni de un runtime
+    |   asíncrono (característica opcional `bundled`).
+  """,
+  :fr_FR => """
+    | Source SQLite légère avec `rusqlite`, sans dépendance à SQLx ni à un runtime
+    |   asynchrone (fonctionnalité optionnelle `bundled`).
+  """,
+  :de_DE => """
+    | Leichtgewichtige SQLite-Quelle mit `rusqlite`, ohne SQLx- oder Async-Runtime-
+    |   Abhängigkeit (optionales Feature `bundled`).
+  """,
+  :pt_BR => """
+    | Fonte SQLite leve com `rusqlite`, sem dependência de SQLx ou runtime assíncrono
+    |   (feature opcional `bundled`).
+  """,
+  _ => """
+    | Lightweight SQLite source using `rusqlite` with no SQLx or async runtime
+    |   dependency (optional `bundled` feature).
+  """,
+})
+- `orbiv-migrator-source-redis`: \(match lang {
+  :zh_CN => "基于 `redis` crate 的 Redis 迁移记录源。",
+  :zh_TW => "基於 `redis` crate 的 Redis 遷移記錄源。",
+  :ja_JP => "`redis` クレートを使った Redis ベースの履歴ソース。",
+  :ko_KR => "`redis` 크레이트를 사용하는 Redis 기반 이력 소스.",
+  :es_ES => "Fuente basada en Redis mediante el crate `redis`.",
+  :fr_FR => "Source basée sur Redis utilisant le crate `redis`.",
+  :de_DE => "Redis-basierte Quelle mit dem `redis`-Crate.",
+  :pt_BR => "Fonte baseada em Redis usando o crate `redis`.",
+  _ => "Redis-based source powered by the `redis` crate.",
+})
+
+## \(match lang {
+  :zh_CN => "快速开始",
+  :zh_TW => "快速開始",
+  :ja_JP => "チュートリアル",
+  :ko_KR => "튜토리얼",
+  :es_ES => "Tutorial",
+  :fr_FR => "Tutoriel",
+  :de_DE => "Tutorial",
+  :pt_BR => "Tutorial",
+  _ => "Tutorial",
+})
+
+### \(match lang {
+  :zh_CN => "1. 添加依赖",
+  :zh_TW => "1. 新增依賴",
+  :ja_JP => "1. 依存関係を追加する",
+  :ko_KR => "1. 의존성 추가",
+  :es_ES => "1. Añadir dependencias",
+  :fr_FR => "1. Ajouter les dépendances",
+  :de_DE => "1. Abhängigkeiten hinzufügen",
+  :pt_BR => "1. Adicionar dependências",
+  _ => "1. Add dependencies",
+})
+
+\(match lang {
+  :zh_CN => """
+    | 使用 `cargo` 将依赖添加到项目中（根据你使用的数据库，为
+    | `orbiv-migrator-source-sqlx` 启用 `postgres`、`mysql` 或 `sqlite` feature）：
+  """,
+  :zh_TW => """
+    | 使用 `cargo` 將依賴新增至專案中（依據你使用的資料庫，為
+    | `orbiv-migrator-source-sqlx` 啟用 `postgres`、`mysql` 或 `sqlite` feature）：
+  """,
+  :ja_JP => """
+    | `cargo` でプロジェクトに依存関係を追加します（使用するデータベースに合わせて
+    | `orbiv-migrator-source-sqlx` の `postgres`、`mysql`、`sqlite` のいずれかの
+    | フィーチャーを有効にしてください）。
+  """,
+  :ko_KR => """
+    | `cargo`로 프로젝트에 의존성을 추가합니다(사용하는 데이터베이스에 맞춰
+    | `orbiv-migrator-source-sqlx`에서 `postgres`, `mysql`, `sqlite` 중 하나를
+    | 활성화하세요).
+  """,
+  :es_ES => """
+    | Usa `cargo` para añadir las dependencias a tu proyecto (habilita `postgres`,
+    | `mysql` o `sqlite` en `orbiv-migrator-source-sqlx` según tu base de datos):
+  """,
+  :fr_FR => """
+    | Ajoutez les dépendances avec `cargo` (activez `postgres`, `mysql` ou `sqlite` sur
+    | `orbiv-migrator-source-sqlx` selon votre base de données) :
+  """,
+  :de_DE => """
+    | Füge die Abhängigkeiten mit `cargo` hinzu (aktiviere `postgres`, `mysql` oder
+    | `sqlite` für `orbiv-migrator-source-sqlx` passend zu deiner Datenbank):
+  """,
+  :pt_BR => """
+    | Use `cargo` para adicionar as dependências ao projeto (habilite `postgres`,
+    | `mysql` ou `sqlite` em `orbiv-migrator-source-sqlx` conforme o seu banco):
+  """,
+  _ => """
+    | Use `cargo` to add dependencies to your project (enable `postgres`, `mysql`, or
+    | `sqlite` on `orbiv-migrator-source-sqlx` according to your database):
+  """,
+})
+
+```bash
+cargo add orbiv
+cargo add orbiv-migrator-source-sqlx --features postgres
+```
+
+### \(match lang {
+  :zh_CN => "2. 定义处理器",
+  :zh_TW => "2. 定義處理器",
+  :ja_JP => "2. ハンドラーを定義する",
+  :ko_KR => "2. 핸들러 정의",
+  :es_ES => "2. Definir un manejador",
+  :fr_FR => "2. Définir un gestionnaire",
+  :de_DE => "2. Einen Handler definieren",
+  :pt_BR => "2. Definir um handler",
+  _ => "2. Define a handler",
+})
+
+\(match lang {
+  :zh_CN => "定义一个用于在迁移中访问数据库（或其他目标系统）的处理器：",
+  :zh_TW => "定義一個用於在遷移中存取資料庫（或其他目標系統）的處理器：",
+  :ja_JP => "データベース（またはその他の対象システム）へアクセスするためのハンドラーを定義します。",
+  :ko_KR => "데이터베이스(또는 다른 대상 시스템)에 접근하기 위한 핸들러를 정의합니다.",
+  :es_ES => "Define un manejador para acceder a la base de datos (o a cualquier otro sistema):",
+  :fr_FR => "Définissez un gestionnaire pour accéder à la base de données (ou à un autre système) :",
+  :de_DE => "Definiere einen Handler für den Zugriff auf die Datenbank (oder ein anderes System):",
+  :pt_BR => "Defina um handler para acessar o banco de dados (ou qualquer outro sistema):",
+  _ => "Define a handler to access the database (or any other target system):",
+})
+
+```rust
+#[derive(Clone)]
+struct PostgresHandler {
+    pub pool: sqlx::Pool<sqlx::Postgres>,
+}
+```
+
+### \(match lang {
+  :zh_CN => "3. 定义迁移",
+  :zh_TW => "3. 定義遷移",
+  :ja_JP => "3. マイグレーションを定義する",
+  :ko_KR => "3. 마이그레이션 정의",
+  :es_ES => "3. Definir una migración",
+  :fr_FR => "3. Définir une migration",
+  :de_DE => "3. Eine Migration definieren",
+  :pt_BR => "3. Definir uma migração",
+  _ => "3. Define a migration",
+})
+
+\(match lang {
+  :zh_CN => "使用 `#[orbiv::migration(...)]` 宏定义迁移的元数据以及升级/回滚逻辑：",
+  :zh_TW => "使用 `#[orbiv::migration(...)]` 巨集定義遷移的中繼資料以及升級/回滾邏輯：",
+  :ja_JP => "`#[orbiv::migration(...)]` マクロでメタデータと適用・ロールバック処理を定義します。",
+  :ko_KR => "`#[orbiv::migration(...)]` 매크로로 메타데이터와 적용/롤백 로직을 정의합니다.",
+  :es_ES => "Define una migración con sus metadatos y su lógica de aplicación y reversión:",
+  :fr_FR => "Définissez une migration avec ses métadonnées et sa logique d’application et de retour arrière :",
+  :de_DE => "Definiere eine Migration mit ihren Metadaten sowie der Anwenden- und Rollback-Logik:",
+  :pt_BR => "Defina uma migração com seus metadados e a lógica de aplicação e reversão:",
+  _ => "Define a migration with its metadata and apply/rollback logic:",
+})
+
+```rust,ignore
+use orbiv::{Migration, Migrator, MigratorSteps, OrbivError, OrbivResult};
+
+struct MigrationV001;
+
+#[orbiv::migration(
+    version = 1,
+    name = "add foobar",
+    description = "Adds a 'foobar' table.",
+)]
+impl Migration<PostgresHandler> for MigrationV001 {
+    async fn up(&self, handler: &PostgresHandler) -> OrbivResult<()> {
+        sqlx::query("CREATE TABLE foobar (id SERIAL PRIMARY KEY, value TEXT)")
+            .execute(&handler.pool)
+            .await
+            .map_err(|e| OrbivError::internal("failed to create foobar table").source(e))?;
+        Ok(())
+    }
+
+    async fn down(&self, handler: &PostgresHandler) -> OrbivResult<()> {
+        sqlx::query("DROP TABLE foobar")
+            .execute(&handler.pool)
+            .await
+            .map_err(|e| OrbivError::internal("failed to drop foobar table").source(e))?;
+        Ok(())
+    }
+}
+```
+
+\(match lang {
+  :zh_CN => """
+    | 版本号从 `1` 开始并按 `1` 递增。迁移应用后请保持版本号与名称稳定不变。
+    | `description` 默认为 `""`；省略 `down` 时默认返回 `Unimplemented` 错误。该属性宏
+    | 会自动生成元数据方法并附加 `async_trait`，无需手动编写。
+  """,
+  :zh_TW => """
+    | 版本號從 `1` 開始並依 `1` 遞增。遷移套用後請保持版本號與名稱穩定不變。
+    | `description` 預設為 `""`；省略 `down` 時預設回傳 `Unimplemented` 錯誤。此屬性
+    | 巨集會自動產生中繼資料方法並附加 `async_trait`，無需手動撰寫。
+  """,
+  :ja_JP => """
+    | バージョンは `1` から始まり、1 ずつ増加します。適用済みのマイグレーションのバー
+    | ジョンと名前は変更しないでください。`description` の既定値は `""` で、`down` を
+    | 省略すると `Unimplemented` エラーを返します。マクロがメタデータ用メソッドと
+    | `async_trait` を補うため、別途記述する必要はありません。
+  """,
+  :ko_KR => """
+    | 버전은 `1`부터 시작하여 1씩 증가합니다. 이미 적용된 마이그레이션의 버전과 이름은
+    | 변경하지 마세요. `description`의 기본값은 `""`이며, `down`을 생략하면
+    | `Unimplemented` 오류를 반환합니다. 매크로가 메타데이터 메서드와 `async_trait`를
+    | 자동으로 제공하므로 따로 작성할 필요가 없습니다.
+  """,
+  :es_ES => """
+    | Las versiones empiezan en `1` y aumentan de uno en uno. Mantén estables las
+    | versiones y los nombres una vez aplicadas las migraciones. `description` tiene
+    | `""` como valor predeterminado; omitir `down` devuelve un error `Unimplemented`.
+    | La macro añade los métodos de metadatos y `async_trait`, por lo que no hace falta
+    | escribirlos aparte.
+  """,
+  :fr_FR => """
+    | Les versions commencent à `1` et s’incrémentent de un en un. Conservez les
+    | versions et les noms inchangés après application. `description` vaut `""` par
+    | défaut ; omettre `down` renvoie une erreur `Unimplemented`. La macro fournit les
+    | méthodes de métadonnées et `async_trait`, inutile de les écrire séparément.
+  """,
+  :de_DE => """
+    | Versionen beginnen bei `1` und steigen jeweils um eins. Halte Versionen und Namen
+    | nach dem Anwenden stabil. `description` ist standardmäßig `""`; ohne `down` wird
+    | ein `Unimplemented`-Fehler zurückgegeben. Das Makro liefert die Metadaten-Methoden
+    | und `async_trait` automatisch mit.
+  """,
+  :pt_BR => """
+    | As versões começam em `1` e aumentam de um em um. Mantenha versões e nomes
+    | estáveis após aplicar as migrações. `description` tem `""` como padrão; omitir
+    | `down` retorna um erro `Unimplemented`. A macro fornece os métodos de metadados e
+    | `async_trait`, dispensando escrevê-los separadamente.
+  """,
+  _ => """
+    | Versions start at `1` and increase by one. Keep versions and names stable after
+    | applying migrations. `description` defaults to `""`; omitting `down` returns an
+    | `Unimplemented` error. The macro supplies the metadata methods and `async_trait`,
+    | so neither needs to be written separately.
+  """,
+})
+
+### \(match lang {
+  :zh_CN => "4. 创建迁移源并执行迁移",
+  :zh_TW => "4. 建立遷移源並執行遷移",
+  :ja_JP => "4. ソースを作成してマイグレーションを実行する",
+  :ko_KR => "4. 소스 생성 및 마이그레이션 실행",
+  :es_ES => "4. Crear una fuente y ejecutar migraciones",
+  :fr_FR => "4. Créer une source et exécuter les migrations",
+  :de_DE => "4. Quelle erstellen und Migrationen ausführen",
+  :pt_BR => "4. Criar uma fonte e executar migrações",
+  _ => "4. Create a source and run migrations",
+})
+
+\(match lang {
+  :zh_CN => "创建一个用于存储迁移历史的源，并按顺序注册迁移列表：",
+  :zh_TW => "建立一個用於儲存遷移歷史的源，並依順序註冊遷移列表：",
+  :ja_JP => "マイグレーション履歴を保存するソースを作成し、マイグレーションを順番に並べます。",
+  :ko_KR => "마이그레이션 이력을 저장할 소스를 만들고 마이그레이션을 순서대로 나열합니다.",
+  :es_ES => "Crea una fuente para almacenar el historial de migraciones y ordena las migraciones:",
+  :fr_FR => "Créez une source pour stocker l’historique des migrations et listez les migrations dans l’ordre :",
+  :de_DE => "Erstelle eine Quelle für den Migrationsverlauf und liste die Migrationen in Reihenfolge auf:",
+  :pt_BR => "Crie uma fonte para armazenar o histórico de migrações e liste as migrações em ordem:",
+  _ => "Create a source to store migration history and list the migrations in order:",
+})
+
+````rust,ignore
+use orbiv_migrator_source_sqlx::{OrbivMigratorSourceSqlx, OrbivMigratorSourceSqlxOptions};
+
+// You can use this command to run a PostgreSQL server locally:
+//
+// ```bash
+// docker run --name some-postgres -p 5432:5432 -e POSTGRES_PASSWORD=mysecretpassword -d postgres
+// ```
+let pool = sqlx::Pool::connect("postgres://postgres:mysecretpassword@localhost:5432/postgres").await?;
+let handler = PostgresHandler { pool: pool.clone() };
+
+// Build the migrator source and migrations.
+let source = OrbivMigratorSourceSqlx::new(
+    "default",
+    OrbivMigratorSourceSqlxOptions { pool: pool.clone() },
+).unwrap();
+let migrations: Vec<Box<dyn Migration<PostgresHandler>>> =
+    vec![Box::new(MigrationV001)];
+````
+
+\(match lang {
+  :zh_CN => "构建 `Migrator`，查询当前版本，并按需应用或回滚迁移：",
+  :zh_TW => "建構 `Migrator`，查詢目前版本，並依需求套用或回滾遷移：",
+  :ja_JP => "`Migrator` を構築し、現在のバージョンを確認して適用またはロールバックします。",
+  :ko_KR => "`Migrator`를 구성하고 현재 버전을 확인한 뒤 마이그레이션을 적용하거나 롤백합니다.",
+  :es_ES => "Construye el `Migrator`, consulta la versión actual y aplica o revierte migraciones:",
+  :fr_FR => "Construisez le `Migrator`, vérifiez la version actuelle et appliquez ou annulez les migrations :",
+  :de_DE => "Erstelle den `Migrator`, frage die aktuelle Version ab und wende Migrationen an oder setze sie zurück:",
+  :pt_BR => "Construa o `Migrator`, consulte a versão atual e aplique ou reverta migrações:",
+  _ => "Build the `Migrator`, inspect the current version, and apply or revert migrations:",
+})
+
+```rust,ignore
+let migrator = Migrator::builder()
+    .handler(handler.clone())
+    .source(source.clone())
+    .migrations(migrations)
+    .build()
+    .unwrap();
+
+// No migrations have been applied yet. This also prepares the migrator source;
+// callers do not need to call MigratorSource::install themselves.
+assert_eq!(migrator.current_version().await.unwrap(), 0);
+
+// Apply all pending migrations.
+migrator.up(MigratorSteps::All).await.unwrap();
+assert_eq!(migrator.current_version().await.unwrap(), 1);
+
+// Revert the latest migration.
+migrator.down(MigratorSteps::Number(1)).await.unwrap();
+assert_eq!(migrator.current_version().await.unwrap(), 0);
+```
+
+## \(match lang {
+  :zh_CN => "自定义迁移记录源",
+  :zh_TW => "自訂遷移記錄源",
+  :ja_JP => "カスタムソースの実装",
+  :ko_KR => "커스텀 소스 구현",
+  :es_ES => "Fuentes personalizadas",
+  :fr_FR => "Sources personnalisées",
+  :de_DE => "Eigene Quellen",
+  :pt_BR => "Fontes personalizadas",
+  _ => "Custom sources",
+})
+
+\(match lang {
+  :zh_CN => """
+    | 如果内置的 SQLx、rusqlite 或 Redis 源不符合你的场景，可以实现 `MigratorSource`
+    | trait（`component`、`install`、`list_records`、`add_record`、`remove_record`），
+    | 将迁移历史持久化到任意存储后端。
+  """,
+  :zh_TW => """
+    | 如果內建的 SQLx、rusqlite 或 Redis 源不符合你的場景，可以實作 `MigratorSource`
+    | trait（`component`、`install`、`list_records`、`add_record`、`remove_record`），
+    | 將遷移歷史持久化至任意儲存後端。
+  """,
+  :ja_JP => """
+    | 組み込みの SQLx、rusqlite、Redis 以外のストレージを使いたい場合は、
+    | `MigratorSource` トレイト（`component`、`install`、`list_records`、`add_record`、
+    | `remove_record`）を実装することで任意のバックエンドに履歴を保存できます。
+  """,
+  :ko_KR => """
+    | 기본 제공되는 SQLx, rusqlite, Redis 외의 저장소를 사용하려면 `MigratorSource`
+    | 트레이트(`component`, `install`, `list_records`, `add_record`, `remove_record`)를
+    | 구현하여 원하는 백엔드에 이력을 저장할 수 있습니다.
+  """,
+  :es_ES => """
+    | Si las fuentes integradas (SQLx, rusqlite o Redis) no se ajustan a tu entorno,
+    | implementa el trait `MigratorSource` (`component`, `install`, `list_records`,
+    | `add_record`, `remove_record`) para guardar el historial en cualquier backend.
+  """,
+  :fr_FR => """
+    | Si les sources intégrées (SQLx, rusqlite ou Redis) ne correspondent pas à votre
+    | besoin, implémentez le trait `MigratorSource` (`component`, `install`,
+    | `list_records`, `add_record`, `remove_record`) pour stocker l’historique sur
+    | n’importe quel backend.
+  """,
+  :de_DE => """
+    | Wenn die mitgelieferten Quellen (SQLx, rusqlite oder Redis) nicht passen, kannst
+    | du den Trait `MigratorSource` (`component`, `install`, `list_records`,
+    | `add_record`, `remove_record`) implementieren, um den Verlauf in einem beliebigen
+    | Backend zu speichern.
+  """,
+  :pt_BR => """
+    | Se as fontes integradas (SQLx, rusqlite ou Redis) não atenderem ao seu caso,
+    | implemente o trait `MigratorSource` (`component`, `install`, `list_records`,
+    | `add_record`, `remove_record`) para persistir o histórico em qualquer backend.
+  """,
+  _ => """
+    | If the built-in SQLx, rusqlite, or Redis sources do not fit your stack, implement
+    | the `MigratorSource` trait (`component`, `install`, `list_records`, `add_record`,
+    | `remove_record`) to persist migration history in any backend.
+  """,
+})
+
+## \(match lang {
+  :zh_CN => "许可证",
+  :zh_TW => "授權條款",
+  :ja_JP => "ライセンス",
+  :ko_KR => "라이선스",
+  :es_ES => "Licencia",
+  :fr_FR => "Licence",
+  :de_DE => "Lizenz",
+  :pt_BR => "Licença",
+  _ => "License",
+})
+
+\(match lang {
+  :zh_CN => "本项目采用 MIT 或 Apache-2.0 双重许可证。",
+  :zh_TW => "本專案採用 MIT 或 Apache-2.0 雙重授權。",
+  :ja_JP => "MIT または Apache-2.0 のデュアルライセンスで提供されています。",
+  :ko_KR => "MIT 또는 Apache-2.0 듀얼 라이선스로 배포됩니다.",
+  :es_ES => "Con licencia dual bajo MIT o Apache-2.0.",
+  :fr_FR => "Sous double licence MIT ou Apache-2.0.",
+  :de_DE => "Doppelt lizenziert unter MIT oder Apache-2.0.",
+  :pt_BR => "Licenciado duplamente sob MIT ou Apache-2.0.",
+  _ => "Dual-licensed under MIT or Apache-2.0.",
+})

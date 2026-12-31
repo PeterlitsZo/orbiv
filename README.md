@@ -1,16 +1,35 @@
+English | [简体中文](./docs/index.zh_CN.md) | [繁體中文](./docs/index.zh_TW.md) | [日本語](./docs/index.ja_JP.md) | [한국어](./docs/index.ko_KR.md) | [Español](./docs/index.es_ES.md) | [Français](./docs/index.fr_FR.md) | [Deutsch](./docs/index.de_DE.md) | [Português](./docs/index.pt_BR.md)
+
 # Orbiv
 
-Orbiv manages database (or anything else) migrations.
+Orbiv is a flexible, async Rust migration framework for managing databases—or
+any other stateful system.
 
-- `orbiv`: The core crate providing the core migration logic.
-- `orbiv-migrator-source-redis`: A Redis-based source for Orbiv with `redis`
-  crate.
-- `orbiv-migrator-source-rusqlite`: A lightweight SQLite source for Orbiv with
-  `rusqlite` and no SQLx or async runtime dependency.
-- `orbiv-migrator-source-sqlx`: A SQL-based source for Orbiv with `sqlx`
-  crate.
+## Features
+
+- **Backend-agnostic**: Decouples migration logic (`Migration<H>` with any custom handler `H`) from
+  migration history storage (`MigratorSource`).
+- **Validated history & failure safeguards**: Validates consecutive versions and names against persisted history before
+  running; records failed migrations and halts further operations until resolved.
+- **Stepped apply & rollback**: Apply or revert all pending migrations (`MigratorSteps::All`) or a specific
+  number of steps (`MigratorSteps::Number(n)`).
+- **Multi-component isolation**: Partition migration history by component name so multiple services can safely
+  share the same storage backend.
+- **Ergonomic macro**: `#[orbiv::migration(...)]` generates metadata methods and `async_trait` support
+  automatically.
+
+## Crates
+
+- `orbiv`: Core crate providing migration traits, `Migrator`, and the `#[orbiv::migration]` macro.
+- `orbiv-migrator-source-sqlx`: SQL-based source powered by `sqlx` (enable the `postgres`, `mysql`, or `sqlite`
+  feature for your database).
+- `orbiv-migrator-source-rusqlite`: Lightweight SQLite source using `rusqlite` with no SQLx or async runtime
+  dependency (optional `bundled` feature).
+- `orbiv-migrator-source-redis`: Redis-based source powered by the `redis` crate.
 
 ## Tutorial
+
+### 1. Add dependencies
 
 Use `cargo` to add dependencies to your project (enable `postgres`, `mysql`, or
 `sqlite` on `orbiv-migrator-source-sqlx` according to your database):
@@ -20,7 +39,9 @@ cargo add orbiv
 cargo add orbiv-migrator-source-sqlx --features postgres
 ```
 
-Define a handler to access the database:
+### 2. Define a handler
+
+Define a handler to access the database (or any other target system):
 
 ```rust
 #[derive(Clone)]
@@ -28,6 +49,8 @@ struct PostgresHandler {
     pub pool: sqlx::Pool<sqlx::Postgres>,
 }
 ```
+
+### 3. Define a migration
 
 Define a migration with its metadata and apply/rollback logic:
 
@@ -60,10 +83,12 @@ impl Migration<PostgresHandler> for MigrationV001 {
 }
 ```
 
-Versions start at 1 and increase by one. Keep versions and names stable after
+Versions start at `1` and increase by one. Keep versions and names stable after
 applying migrations. `description` defaults to `""`; omitting `down` returns an
-`Unimplemented` error. The macro supplies the metadata methods and
-`async_trait`, so neither needs to be written separately.
+`Unimplemented` error. The macro supplies the metadata methods and `async_trait`,
+so neither needs to be written separately.
+
+### 4. Create a source and run migrations
 
 Create a source to store migration history and list the migrations in order:
 
@@ -87,10 +112,9 @@ let migrations: Vec<Box<dyn Migration<PostgresHandler>>> =
     vec![Box::new(MigrationV001)];
 ````
 
-Build the migrator and apply the migrations:
+Build the `Migrator`, inspect the current version, and apply or revert migrations:
 
 ```rust,ignore
-// Build the migrator and apply the migrations.
 let migrator = Migrator::builder()
     .handler(handler.clone())
     .source(source.clone())
@@ -102,6 +126,22 @@ let migrator = Migrator::builder()
 // callers do not need to call MigratorSource::install themselves.
 assert_eq!(migrator.current_version().await.unwrap(), 0);
 
+// Apply all pending migrations.
 migrator.up(MigratorSteps::All).await.unwrap();
 assert_eq!(migrator.current_version().await.unwrap(), 1);
+
+// Revert the latest migration.
+migrator.down(MigratorSteps::Number(1)).await.unwrap();
+assert_eq!(migrator.current_version().await.unwrap(), 0);
 ```
+
+## Custom sources
+
+If the built-in SQLx, rusqlite, or Redis sources do not fit your stack, implement
+the `MigratorSource` trait (`component`, `install`, `list_records`, `add_record`,
+`remove_record`) to persist migration history in any backend.
+
+## License
+
+Dual-licensed under MIT or Apache-2.0.
+
