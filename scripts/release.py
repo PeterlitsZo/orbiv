@@ -128,6 +128,7 @@ def release(version: str) -> None:
     tag = f"v{version}"
 
     update_workspace_versions(version)
+    run(["cargo", "update", "--workspace"])
     run(["git", "add", "."])
     run(["git", "commit", "-m", f"chore: Release '{version}'."])
     run(["git", "tag", tag])
