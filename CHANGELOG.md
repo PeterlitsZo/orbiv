@@ -2,6 +2,15 @@
 
 Notable changes to this project are documented here.
 
+## v0.4.0 - 2026-12-31
+
+### Changed
+
+- Split `orbiv-migrator-source-sqlx` database backends into optional Cargo
+  features (`postgres`, `mysql`, and `sqlite`, with none enabled by default).
+- Completed public API documentation, added package `homepage` metadata, and
+  added multilingual documentation managed with Lingua.
+
 ## v0.3.0 - 2026-10-26
 
 ### Added
